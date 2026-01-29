@@ -1,0 +1,88 @@
+body {
+    background: #0f0f0f;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: #f39c12;
+}
+
+.card {
+    background: #1e1e1e;
+    padding: 20px;
+    margin: 20px auto;
+    width: 300px;
+    border-radius: 8px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 5px;
+    border: none;
+    box-sizing: border-box;
+}
+
+button {
+    background: #f39c12;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.word {
+    font-size: 2em;
+    letter-spacing: 12px;
+    margin: 20px;
+}
+
+.keyboard {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.letter {
+    display: inline-block;
+    padding: 10px;
+    margin: 5px;
+    border: 1px solid #555;
+    color: white;
+    text-decoration: none;
+}
+
+.used {
+    background: #444;
+    pointer-events: none;
+}
+
+.hangman-svg line,
+.hangman-svg circle {
+    stroke: #e74c3c;
+    stroke-width: 4;
+    fill: none;
+}
+
+.won {
+    color: #2ecc71;
+}
+
+.lost {
+    color: #e74c3c;
+}
+
+.reset, .logout {
+    display: inline-block;
+    margin: 10px;
+    color: #f1c40f;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.error {
+    color: #e74c3c;
+    margin-bottom: 10px;
+}

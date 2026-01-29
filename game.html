@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hangman</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<h1>Hangman Game</h1>
+
+<?php if (isset($_SESSION['player_name'])): ?>
+<a href="index.php?logout=1" class="logout">Change player</a>
+<?php endif; ?>
+
+<?php if (!isset($_SESSION['player_name'])): ?>
+
+<form method="post" class="card">
+    <input name="player_name" placeholder="Enter your name" required>
+    <button>Start game</button>
+</form>
+
+<?php elseif (!isset($_SESSION['word'])): ?>
+
+<h2>Welcome, <?php echo $_SESSION['player_name']; ?></h2>
+
+<?php if (!empty($error)): ?>
+<p class="error"><?php echo $error; ?></p>
+<?php endif; ?>
+
+<form method="post" class="card">
+    <label>Category</label>
+    <select name="category" required>
+        <?php foreach ($categories as $c): ?>
+            <option value="<?php echo $c; ?>"><?php echo $c; ?></option>
+        <?php endforeach; ?>
+    </select>
+
+    <label>Difficulty</label>
+    <select name="difficulty" required>
+        <option>Easy</option>
+        <option>Medium</option>
+        <option>Hard</option>
+    </select>
+
+    <button>Play</button>
+</form>
+
+<?php else: ?>
+
+<h3><?php echo $_SESSION['category']; ?> — <?php echo $_SESSION['difficulty']; ?></h3>
+
+<!-- SVG HANGMAN -->
+<svg width="200" height="250" class="hangman-svg">
+    <line x1="20" y1="230" x2="180" y2="230"/>
+    <line x1="50" y1="230" x2="50" y2="20"/>
+    <line x1="50" y1="20" x2="120" y2="20"/>
+    <line x1="120" y1="20" x2="120" y2="40"/>
+
+    <?php if ($_SESSION['attempts'] > 0): ?>
+    <circle cx="120" cy="60" r="20"/>
+    <?php endif; ?>
+
+    <?php if ($_SESSION['attempts'] > 1): ?>
+    <line x1="120" y1="80" x2="120" y2="140"/>
+    <?php endif; ?>
+
+    <?php if ($_SESSION['attempts'] > 2): ?>
+    <line x1="120" y1="100" x2="90" y2="120"/>
+    <?php endif; ?>
+
+    <?php if ($_SESSION['attempts'] > 3): ?>
+    <line x1="120" y1="100" x2="150" y2="120"/>
+    <?php endif; ?>
+
+    <?php if ($_SESSION['attempts'] > 4): ?>
+    <line x1="120" y1="140" x2="90" y2="180"/>
+    <?php endif; ?>
+
+    <?php if ($_SESSION['attempts'] > 5): ?>
+    <line x1="120" y1="140" x2="150" y2="180"/>
+    <?php endif; ?>
+</svg>
+
+<div class="word"><?php echo $displayWord; ?></div>
+
+<?php if ($won): ?>
+<h2 class="won">You win!</h2>
+<a href="index.php?reset=1" class="reset">Play again</a>
+
+<?php elseif ($lost): ?>
+<h2 class="lost">Game over</h2>
+<p>The word was: <strong><?php echo $_SESSION['word']; ?></strong></p>
+<a href="index.php?reset=1" class="reset">Try again</a>
+
+<?php else: ?>
+<div class="keyboard">
+<?php foreach (range('A','Z') as $l): ?>
+<a href="?letter=<?php echo $l; ?>"
+   class="letter <?php echo in_array($l,$_SESSION['guessed'])?'used':''; ?>">
+<?php echo $l; ?>
+</a>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
+
+<?php endif; ?>
+
+</body>
+</html>
