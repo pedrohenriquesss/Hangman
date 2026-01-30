@@ -1,14 +1,14 @@
 <?php
 session_start();
 
-/* ---------- LOGOUT ---------- */
+/* log-out */
 if (isset($_GET['logout'])) {
     session_destroy();
     header("Location: index.php");
     exit;
 }
 
-/* ---------- RESET GAME ---------- */
+/* reset game */
 if (isset($_GET['reset'])) {
     unset(
         $_SESSION['word'],
@@ -21,7 +21,7 @@ if (isset($_GET['reset'])) {
     exit;
 }
 
-/* ---------- DATABASE ---------- */
+/* database */
 $pdo = new PDO(
     "mysql:host=localhost;dbname=hangman;charset=utf8mb4",
     "root",
@@ -29,7 +29,7 @@ $pdo = new PDO(
     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
 );
 
-/* ---------- CONFIG ---------- */
+/* config */
 $maxAttempts = 8;
 $error = null;
 
@@ -39,16 +39,30 @@ $difficultyPoints = [
     'Hard' => 30
 ];
 
-/* ---------- PLAYER ---------- */
+/* player */
 if (isset($_POST['player_name'])) {
-    $stmt = $pdo->prepare("INSERT INTO players (name) VALUES (?)");
-    $stmt->execute([$_POST['player_name']]);
+    $name = trim($_POST['player_name']);
 
-    $_SESSION['player_id'] = $pdo->lastInsertId();
-    $_SESSION['player_name'] = $_POST['player_name'];
+    // check if player already exists
+    $stmt = $pdo->prepare("SELECT id FROM players WHERE name = ?");
+    $stmt->execute([$name]);
+    $player = $stmt->fetch();
+
+    if ($player) {
+        // existing player
+        $_SESSION['player_id'] = $player['id'];
+        $_SESSION['player_name'] = $name;
+    } else {
+        // new player
+        $stmt = $pdo->prepare("INSERT INTO players (name) VALUES (?)");
+        $stmt->execute([$name]);
+
+        $_SESSION['player_id'] = $pdo->lastInsertId();
+        $_SESSION['player_name'] = $name;
+    }
 }
 
-/* ---------- START GAME ---------- */
+/* start game */
 if (isset($_POST['category'], $_POST['difficulty'])) {
 
     $stmt = $pdo->prepare(
@@ -70,7 +84,7 @@ if (isset($_POST['category'], $_POST['difficulty'])) {
     }
 }
 
-/* ---------- GUESS ---------- */
+/* guess */
 if (isset($_GET['letter']) && isset($_SESSION['word'])) {
     $l = $_GET['letter'];
 
@@ -86,7 +100,7 @@ if (isset($_GET['letter']) && isset($_SESSION['word'])) {
     exit;
 }
 
-/* ---------- BUILD WORD ---------- */
+/* build word */
 $displayWord = '';
 $won = $lost = false;
 
@@ -110,7 +124,7 @@ if (isset($_SESSION['word'])) {
     }
 }
 
-/* ---------- CATEGORIES ---------- */
+/* categories */
 $categories = $pdo->query(
     "SELECT DISTINCT category FROM words"
 )->fetchAll(PDO::FETCH_COLUMN);
